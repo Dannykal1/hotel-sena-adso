@@ -1,100 +1,100 @@
-# Hotel ADSO
+# Plataforma de Reservas y Gestión — Hotel ADSO
 
-Aplicación web para la gestión de un hotel: sitio público con carrusel de
-habitaciones, autenticación de usuarios y panel administrativo para gestionar
-habitaciones y la configuración del sitio.
+Solución integral diseñada para la administración hotelera. Combina un portal de experiencia para huéspedes con un centro de operaciones interno para el control de inventario de habitaciones y parametrización del establecimiento.
 
-- **Backend:** FastAPI + SQLAlchemy + SQLite (PostgreSQL opcional).
-- **Frontend:** Vue 3 + Vite + Tailwind CSS 4 + SweetAlert2.
+---
 
-## Estructura
+### Arquitectura del Sistema
 
-```
+* **Capa de Datos y API:** Construida sobre **FastAPI** y **SQLAlchemy**, operando de forma autónoma mediante una base de datos **SQLite** embebida (con soporte opcional para entornos **PostgreSQL**).
+* **Interfaz de Usuario:** Desarrollada con **Vue 3** bajo el empaquetador **Vite**, estilizada con **Tailwind CSS 4** y notificaciones interactivas gestionadas por **SweetAlert2**.
+
+---
+
+### Distribución de Directorios
+
 proyecto/
-├── backend/          API FastAPI, base de datos e imágenes
-│   ├── db/hotel.db   Base SQLite con datos de demostración
-│   └── static/       Logo e imágenes de habitaciones y galería
-└── frontend/         Aplicación Vue
-```
+├── backend/
+│   ├── db/hotel.db        # Base de datos SQLite precargada y lista para usar
+│   └── static/            # Recursos gráficos (logotipo, galería y habitaciones)
+└── frontend/              # Aplicación cliente (SPA) en Vue 3
 
-## Requisitos
+---
 
-- Python 3.11 o superior
-- Node.js 22 o superior (incluye npm)
+### Guía de Despliegue Local
 
-## 1. Ejecutar el backend
+#### Prerrequisitos del Entorno
+* Intérprete de **Python 3.11** o superior.
+* Entorno de ejecución **Node.js 22** o superior (incluye gestor `npm`).
 
-```bash
+#### 1. Inicialización del Servidor (Backend)
+Desplázate al directorio del servidor y prepara un entorno aislado:
+
 cd backend
 python -m venv .venv
 
-# Linux / macOS
-source .venv/bin/activate
+Activa el entorno según tu sistema operativo:
+* **Linux / macOS:** `source .venv/bin/activate`
+* **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
 
-# Windows (PowerShell)
-.\.venv\Scripts\Activate.ps1
+Instala los paquetes requeridos e inicia el servicio:
 
 pip install -r requirements.txt
 uvicorn main:app --reload
-```
 
-Queda disponible en `http://127.0.0.1:8000`.
+> El servicio responderá en `http://127.0.0.1:8000`.
 
-> No hace falta configurar nada: si no existe `backend/.env`, el proyecto usa
-> automáticamente la base SQLite incluida (`backend/db/hotel.db`) con las
-> habitaciones, usuarios, galería y configuración ya cargadas.
->
-> Para usar PostgreSQL, copia `backend/.env.example` como `backend/.env` y
-> ajusta `DATABASE_URL`.
+* **Configuración Zero-Config:** No requiere variables de entorno iniciales. Si el archivo `backend/.env` no está presente, el sistema utiliza automáticamente `backend/db/hotel.db` con todos los datos de demostración listos.
+* **Migración a PostgreSQL (Opcional):** Si deseas conectar un motor externo, duplica `backend/.env.example` como `backend/.env` y modifica la cadena `DATABASE_URL`.
 
-## 2. Ejecutar el frontend
+#### 2. Inicialización de la Interfaz (Frontend)
+En una nueva ventana de terminal, instala las dependencias visuales y levanta el servidor de desarrollo:
 
-En otra terminal:
-
-```bash
 cd frontend
 npm install
 npm run dev
-```
 
-Abre **`http://localhost:5173`**.
+> Accede desde tu navegador a `http://localhost:5173`. La conexión hacia la API ya viene predefinida en `frontend/.env` (`VITE_BACKEND_URL=http://127.0.0.1:8000`).
 
-> El archivo `frontend/.env` ya viene configurado con
-> `VITE_BACKEND_URL=http://127.0.0.1:8000`.
+---
 
-## Usuarios de prueba
+### Matriz de Accesos (Entorno de Pruebas)
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | `admin@hotel.com` | `Admin123!` |
-| Recepción | `recepcion@hotel.com` | `Recepcion123!` |
-| Huésped | `cliente@hotel.com` | `Cliente123!` |
-| Inactivo (para probar el bloqueo) | `inactivo@hotel.com` | `Inactivo123!` |
+El sistema incluye perfiles preconfigurados para validar los distintos niveles de permisos y redirecciones:
 
-Al iniciar sesión como administrador se abre directamente
-`/admin/dashboard`. El usuario con rol huésped vuelve al inicio.
+* **Perfil Administrador** (`admin@hotel.com` / `Admin123!`) — Acceso total. Redirige automáticamente al panel `/admin/dashboard`.
+* **Perfil Recepción** (`recepcion@hotel.com` / `Recepcion123!`) — Operación de mostrador.
+* **Perfil Huésped** (`cliente@hotel.com` / `Cliente123!`) — Vista de cliente final. Al autenticarse retorna a la portada principal.
+* **Perfil Suspendido** (`inactivo@hotel.com` / `Inactivo123!`) — Cuenta deshabilitada diseñada para verificar el bloqueo de seguridad.
 
-## Datos incluidos
+---
 
-- 9 habitaciones (`101`, `102`, `201`, `202`, `203`, `204`, `205`, `301` y `302`) con precio, capacidad, amenidades y fotografías libres de derechos en `backend/static/images/rooms/`.
-- Configuración del sitio: nombre, contacto, horarios, menú, redes sociales y mapa de Google embebido.
+### Inventario Precargado en Base de Datos
 
-## Alcance actual
+* **Unidades de Alojamiento:** 9 habitaciones listas para consulta (`101`, `102`, `201`, `202`, `203`, `204`, `205`, `301` y `302`), cada una con tarifas, capacidad máxima, lista de comodidades y material fotográfico almacenado en `backend/static/images/rooms/`.
+* **Identidad del Establecimiento:** Información corporativa, canales de contacto, horarios de atención, estructura de navegación, enlaces sociales y ubicación georreferenciada mediante Google Maps.
 
-Implementado:
+---
 
-- Inicio público con hero genérico y listado de habitaciones disponibles.
-- Catálogo público de habitaciones (`/rooms`) con búsqueda y filtro por tipo, vista de detalle (`/rooms/:id`) y galería (`/gallery`).
-- Registro, inicio de sesión y recuperación de contraseña con OAuth2 / JWT.
-- Panel administrativo: Dashboard, CRUD de habitaciones y configuración del sitio (incluye mapa, logo, menú y redes).
-- API REST en FastAPI conectada a PostgreSQL (con SQLite como respaldo automático).
+### Estado Funcional del Proyecto
 
-Pendiente (se muestra como "Módulo en construcción" o vista provisional):
+#### Módulos Operativos
+* **Portal de Inicio:** Presentación principal con banner introductorio y exhibición de habitaciones disponibles.
+* **Explorador y Multimedia:** Buscador de habitaciones con filtrado por categoría en `/rooms`, vista detallada por unidad en `/rooms/:id` y exhibición fotográfica en `/gallery`.
+* **Seguridad y Cuentas:** Flujo completo de registro, inicio de sesión y restablecimiento de credenciales respaldado por tokens **OAuth2 / JWT**.
+* **Consola Administrativa:** Panel de indicadores (`Dashboard`), gestión completa (CRUD) del inventario de habitaciones y edición de parámetros globales del sitio (identidad visual, menús, redes y mapa).
+* **Servicios Web:** API REST construida en FastAPI con soporte dual (PostgreSQL principal y respaldo automático en SQLite).
 
-- Administración de Galería, Usuarios y Reservas.
+#### En Fase de Desarrollo
+*(Visualizados dentro del sistema como "Módulo en construcción" o vistas preliminares)*
+* Administración de Galería Fotográfica.
+* Gestión de Cuentas y Roles de Usuario.
+* Motor y Control de Reservas.
 
-## Notas
+---
 
-- La recuperación de contraseña no envía correos: el enlace se imprime en la consola del backend.
-- Las fotografías de las habitaciones y el logo son libres de derechos de autor (generadas y de Wikimedia Commons); ver `backend/static/images/rooms/SOURCES.txt`.
-- El CORS del backend está configurado para `localhost` y `127.0.0.1` en los puertos 5173 y 5174.
+### Notas Técnicas y Licenciamiento
+
+* **Flujo de Recuperación de Clave:** El sistema no envía correos electrónicos reales; al solicitar un cambio de contraseña, el enlace de validación se imprime directamente en la terminal donde corre el backend.
+* **Derechos de Autor:** Tanto el logotipo como las fotografías de las habitaciones son recursos libres de derechos (generados mediante IA y obtenidos de Wikimedia Commons). Las atribuciones exactas pueden consultarse en `backend/static/images/rooms/SOURCES.txt`.
+* **Política de Orígenes Cruzados (CORS):** Configurada para aceptar peticiones locales desde `localhost` y `127.0.0.1` en los puertos `5173` y `5174`.
