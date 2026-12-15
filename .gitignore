@@ -1,0 +1,24 @@
+# Dependencias de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Entorno local del backend (contiene credenciales)
+backend/.env
+
+# Base de datos temporal de SQLite
+*.db-journal
+*.db-wal
+
+# Dependencias y build del frontend
+node_modules/
+frontend/dist/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
